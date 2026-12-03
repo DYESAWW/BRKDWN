@@ -38,12 +38,9 @@ class DeleteImportConfirmation(ModalScreen[bool]):
 
 	def compose(self) -> ComposeResult:
 		yield Vertical(
-			Vertical(
-				Static("Delete this import and all transactions it added?", markup=False),
-				Static("ENTER to delete · ESC to cancel", classes="dialog-hint"),
-				classes="dialog confirmation-dialog",
-			),
-			classes="overlay",
+			Static("Delete this import and all transactions it added?", markup=False),
+			Static("ENTER to delete · ESC to cancel", classes="dialog-hint"),
+			classes="dialog confirmation-dialog",
 		)
 
 	def action_cancel(self) -> None:
