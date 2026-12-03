@@ -1,9 +1,10 @@
 from textual.binding import Binding
+import csv
 from pathlib import Path
 from brkdwn.parsers.lhv_parser import csv_to_dict_lhv
 from brkdwn.parsers.swedbank_parser import csv_to_dict_swedbank
 from brkdwn.parsers.revolut_parser import csv_to_dict_revolut
-from brkdwn.db import insert_from_parser_to_db
+from brkdwn.db import find_matching_import, insert_from_parser_to_db
 
 from textual.app import ComposeResult
 from textual.screen import Screen
@@ -55,14 +56,29 @@ class ImportScreen(Screen):
 		
 		self.notify(f"Importing {path.name}")
 
-		for parse in PARSERS: 
-			data = parse(path)
-			if data is not None: # one of the parsers will return data instead of None
-				insert_from_parser_to_db(data)
-				#self.clear_notifications()
+		try:
+			for parse in PARSERS:
+				data = parse(path)
+				if data is None:
+					continue
+
+				existing_import = find_matching_import(data)
+				if existing_import is not None:
+					self.notify(
+						f"{path.name} was already imported as {existing_import['filename']}",
+						severity="warning",
+					)
+					return
+
+				if insert_from_parser_to_db(data, path.name) is None:
+					self.notify(f"{path.name} was already imported", severity="warning")
+					return
+
 				self.notify(f"Imported {path.name}")
-				 
 				self.app.switch_screen(Transactions())
 				return
+		except (OSError, UnicodeError, csv.Error, ValueError) as error:
+			self.notify(f"Could not import {path.name}: {error}", severity="error")
+			return
 		# every parser failed on this point (probably unsupported bank)
 		self.notify("Please select a valid statement from Swedbank, LHV or Revolut", severity="warning")

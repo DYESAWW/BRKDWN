@@ -2,7 +2,7 @@
 name = "BRKDWN"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["textual", "platformdirs"]
+dependencies = ["textual", "platformdirs", "pyperclip"]
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-asyncio", "textual-dev"]

@@ -10,3 +10,4 @@ def test_csv_to_dict_revolut():
 		"amount": [-4.37, 2.1],
 		"currency": ["EUR", "EUR"]
 	}
+	

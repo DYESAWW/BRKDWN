@@ -4,16 +4,8 @@ $base: #181926;
 $surface: #1e2030;
 $text: #cad3f5;
 
-#layout { height: 1fr; }
-
 Static {
 	color: $accent;
-}
-
-.button {
-	background: transparent;
-	color: $accent;
-	border: round $primary;
 }
 
 #layout {
@@ -38,19 +30,27 @@ Static {
 	align: center middle;
 }
 
-#about-button {
-	margin-bottom: 1;
-	border: none;
-}
-
 #logo {
 	width: 100%;
 	color: $primary;
 	text-align: center;
 }
 
-FileSelector {
+FileSelector,
+DirectorySelector,
+AboutScreen,
+ImportHistory,
+DeleteImportConfirmation,
+ExportScreen {
 	align: center middle;
+}
+
+.button,
+.dialog-button {
+	background: transparent;
+	color: $accent;
+	border: round $primary;
+	min-width: 16;
 }
 
 .dialog {
@@ -60,14 +60,64 @@ FileSelector {
 	border: round $primary;
 }
 
+.confirmation-dialog {
+	width: 50%;
+	height: auto;
+	min-height: 7;
+	align: center middle;
+}
+
+.about-dialog {
+	width: 75%;
+	height: 75%;
+}
+
+.history-dialog {
+	width: 85%;
+	height: 70%;
+}
+
+.export-dialog {
+	width: 60%;
+	height: auto;
+	min-height: 15;
+}
+
 .dialog-buttons {
-  background: transparent;
-  align: center middle;
-	color: $accent;
+	height: auto;
+	margin-top: 1;
+	align: center middle;
+	background: transparent;
+}
+
+.dialog-buttons Button {
+	margin: 0 1;
+}
+
+.overlay-title {
+	width: 100%;
+	color: $primary;
+	text-align: center;
+	text-style: bold;
+	margin-bottom: 1;
+}
+
+.field-label {
+	color: $primary;
+	text-style: bold;
+	margin-top: 1;
+}
+
+.dialog-hint {
+	color: $text;
+	text-align: center;
+	margin-top: 1;
+}
+
+Input {
 	border: round $primary;
 }
 
-/* DirectoryTree classes overrides */
 DirectoryTree {
 	scrollbar-size-vertical: 1;
 	scrollbar-size-horizontal: 1;
@@ -89,37 +139,29 @@ DataTable {
 	height: 1;
 }
 
-/* About screen */
-
-#about-content {
-    height: 1fr;
-    padding: 1 4;
-    background: $surface;
-}
-
 #about-content Static {
-    color: $text;
-    height: auto;
+	color: $text;
+	height: auto;
 }
 
 #about-title {
-    color: $primary;
-    text-align: center;
-    text-style: bold;
-    margin-bottom: 1;
+	color: $primary;
+	text-align: center;
+	text-style: bold;
+	margin-bottom: 1;
 }
 
 .about-box {
-    border: round $primary;
-    background: #24273a;
-    height: auto;
-    padding: 1 2;
-    margin-bottom: 1;
+	border: round $primary;
+	background: #24273a;
+	height: auto;
+	padding: 1 2;
+	margin-bottom: 1;
 }
 
 #about-content .about-heading {
-    color: $primary;
-    text-style: bold;
-    border-bottom: solid $primary;
-    margin-bottom: 1;
+	color: $primary;
+	text-style: bold;
+	border-bottom: solid $primary;
+	margin-bottom: 1;
 }

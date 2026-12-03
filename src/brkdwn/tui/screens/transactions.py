@@ -1,49 +1,60 @@
-from textual.binding import Binding
-from brkdwn.db import fetch_from_db_to_table
+import pyperclip
 from rich.text import Text
-
+from textual import events
 from textual.app import ComposeResult
+from textual.binding import Binding
+from textual.containers import Vertical
 from textual.screen import Screen
-from textual.widgets import Static, DataTable, Sparkline, Footer
-from textual.containers import Vertical, Horizontal
+from textual.widgets import DataTable, Footer, Sparkline
+
+from brkdwn.db import fetch_from_db_to_table
+
+
+class CopyableDataTable(DataTable):
+	async def _on_click(self, event: events.Click) -> None:
+		await super()._on_click(event)
+		if event.chain == 2 and self.row_count:
+			self.screen.action_copy_cell()
+
 
 class Transactions(Screen):
-	def compose(self) -> ComposeResult:
-		data = fetch_from_db_to_table()
-		data.pop(0)
-		amounts = []
-		for i in range(len(data)):
-			amounts.append(data[i][4])
+	BINDINGS = [
+		Binding("enter", "copy_cell", "COPY", show=True, priority=True),
+	]
 
+	def compose(self) -> ComposeResult:
+		data = fetch_from_db_to_table()[1:]
+		amounts = [row[4] for row in data]
 		yield Vertical(
-			DataTable(zebra_stripes=True),
+			CopyableDataTable(zebra_stripes=True, id="transactions-table"),
 			Sparkline(amounts),
 		)
 		yield Footer(classes="prevent_footer_overlap", show_command_palette=False)
-		
 
 	def on_mount(self) -> None:
-		ROWS = fetch_from_db_to_table()
+		rows = fetch_from_db_to_table()
 		table = self.query_one(DataTable)
-		for column in ROWS[0]:
-			styled_columns: list[Text] = [
-				Text(str(column), style="#e5c890", justify="left")
-			]
-			table.add_columns(*styled_columns)
-		for row in ROWS[1:]:
-			# add styles to text in table
+		table.add_columns(*[Text(str(column), style="#e5c890", justify="left") for column in rows[0]])
+		for row in rows[1:]:
 			styled_row = []
 			for cell in row:
-				if isinstance(cell, float) and cell > 0:
+				if isinstance(cell, (int, float)) and cell > 0:
 					styled_row.append(Text(str(cell), style="#a6da95", justify="center"))
-				elif isinstance(cell, float) and cell < 0:
+				elif isinstance(cell, (int, float)) and cell < 0:
 					styled_row.append(Text(str(cell), style="#e64553", justify="center"))
-				elif isinstance(cell, float) and cell == 0.0:
+				elif isinstance(cell, (int, float)):
 					styled_row.append(Text(str(cell), justify="center"))
 				else:
 					styled_row.append(Text(str(cell), justify="left"))
 			table.add_row(*styled_row)
-		
-		def on_screen_resume(self) -> None:
-			# reload on after coming back
-			self.reload_data()
+
+	def action_copy_cell(self) -> None:
+		"""Copy the selected cell through both terminal and desktop clipboard paths."""
+		table = self.query_one(DataTable)
+		if not table.has_focus or table.row_count == 0:
+			return
+
+		cell = table.get_cell_at(table.cursor_coordinate)
+		cell_content = cell.plain if isinstance(cell, Text) else str(cell)
+		self.app.copy_to_clipboard(cell_content)
+		self.notify("Copied selected cell to clipboard", timeout=2)

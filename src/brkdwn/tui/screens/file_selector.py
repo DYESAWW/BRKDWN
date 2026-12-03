@@ -11,11 +11,10 @@ from textual.widgets import Button, DirectoryTree
 
 class PickerTree(DirectoryTree):
 	BINDINGS = [
-		Binding("enter", "pick", "Import"),
-		Binding("escape", "app.pop_screen", "Back")
-	]    # replace tree widget Enter binding
+		Binding("enter", "pick", "IMPORT"),
+		Binding("escape", "app.pop_screen", "BACK"),
+	]
 
-	# redeclare picking path to implement every input way (doubleclick, enter)
 	class PathPicked(Message):
 		def __init__(self, path: Path) -> None:
 			super().__init__()
@@ -32,19 +31,18 @@ class PickerTree(DirectoryTree):
 
 
 class FileSelector(ModalScreen[Path | None]):
-	# this one should mirror global bindings as well
-	BINDINGS = [ 
-		Binding("escape", "cancel", "Cancel"),
-		Binding("q", "app.quit", "Quit"),
-	] 
+	BINDINGS = [
+		Binding("escape", "cancel", "CANCEL"),
+		Binding("q", "app.quit", "QUIT"),
+	]
 
 	def compose(self) -> ComposeResult:
 		yield Vertical(
 			Vertical(
 				PickerTree(Path.home(), id="tree"),
-				Button("confirm", classes="dialog-buttons", id="confirm")
+				Button("CONFIRM", classes="dialog-button", id="confirm"),
 			),
-			classes="dialog"
+			classes="dialog",
 		)
 
 	def on_mount(self) -> None:
@@ -52,7 +50,7 @@ class FileSelector(ModalScreen[Path | None]):
 		self.notify("Choose your statement from Swedbank, LHV or Revolut")
 
 	def get_highlighted_path(self) -> Path | None:
-		"""Path of the entry under the tree cursor, or None if nothing or a folder is highlighted."""
+		"""Return the file under the tree cursor, if one is selected."""
 		node = self.query_one("#tree", PickerTree).cursor_node
 		if node is None or node.data is None:
 			return None
@@ -64,20 +62,15 @@ class FileSelector(ModalScreen[Path | None]):
 		if path is None:
 			self.notify("Highlight a file first", severity="warning")
 			return
-		#self.clear_notifications()
 		self.dismiss(path)
 
-	# enter on a file (press once)
 	def on_picker_tree_path_picked(self, event: PickerTree.PathPicked) -> None:
-		#self.clear_notifications()
 		self.dismiss(event.path)
 
-	# confirm button
 	def on_button_pressed(self, event: Button.Pressed) -> None:
 		if event.button.id == "confirm":
 			self.confirm_selection()
 
-	# double click (for mouse click)
 	def on_click(self, event: events.Click) -> None:
 		if event.chain != 2:
 			return
@@ -88,5 +81,48 @@ class FileSelector(ModalScreen[Path | None]):
 			self.confirm_selection()
 
 	def action_cancel(self) -> None:
-		#self.clear_notifications() # this ensures that notifications aren't stacked
+		self.dismiss(None)
+
+
+class DirectorySelector(ModalScreen[Path | None]):
+	"""Choose an export directory, initially focused on the Downloads folder."""
+
+	BINDINGS = [
+		Binding("escape", "cancel", "CANCEL"),
+		Binding("q", "app.quit", "QUIT"),
+	]
+
+	def __init__(self, start_path: Path) -> None:
+		super().__init__()
+		self.start_path = start_path if start_path.is_dir() else Path.home()
+
+	def compose(self) -> ComposeResult:
+		yield Vertical(
+			Vertical(
+				DirectoryTree(self.start_path, id="directory-tree"),
+				Button("SELECT FOLDER", classes="dialog-button", id="confirm-directory"),
+			),
+			classes="dialog",
+		)
+
+	def on_mount(self) -> None:
+		self.query_one("#directory-tree", DirectoryTree).show_root = False
+
+	def selected_directory(self) -> Path | None:
+		node = self.query_one("#directory-tree", DirectoryTree).cursor_node
+		if node is None or node.data is None:
+			return None
+		path = node.data.path
+		return path if path.is_dir() else None
+
+	def on_button_pressed(self, event: Button.Pressed) -> None:
+		if event.button.id != "confirm-directory":
+			return
+		directory = self.selected_directory()
+		if directory is None:
+			self.notify("Highlight a folder first", severity="warning")
+			return
+		self.dismiss(directory)
+
+	def action_cancel(self) -> None:
 		self.dismiss(None)
