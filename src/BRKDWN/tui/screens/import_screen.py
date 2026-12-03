@@ -1,16 +1,16 @@
 from textual.binding import Binding
 from pathlib import Path
-from BRKDWN.parsers.lhv_parser import csv_to_dict_lhv
-from BRKDWN.parsers.swedbank_parser import csv_to_dict_swedbank
-from BRKDWN.parsers.revolut_parser import csv_to_dict_revolut
-from BRKDWN.db import insert_from_parser_to_db
+from brkdwn.parsers.lhv_parser import csv_to_dict_lhv
+from brkdwn.parsers.swedbank_parser import csv_to_dict_swedbank
+from brkdwn.parsers.revolut_parser import csv_to_dict_revolut
+from brkdwn.db import insert_from_parser_to_db
 
 from textual.app import ComposeResult
 from textual.screen import Screen
 from textual.widgets import Static, Button, Footer
 from textual.containers import Vertical, Horizontal
-from BRKDWN.tui.screens.file_selector import FileSelector
-from BRKDWN.tui.screens.transactions import Transactions
+from brkdwn.tui.screens.file_selector import FileSelector
+from brkdwn.tui.screens.transactions import Transactions
 
 
 LOGO = r"""

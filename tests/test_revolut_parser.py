@@ -1,4 +1,4 @@
-from BRKDWN.parsers.revolut_parser import csv_to_dict_revolut
+from brkdwn.parsers.revolut_parser import csv_to_dict_revolut
 
 def test_csv_to_dict_revolut():
 	result = csv_to_dict_revolut("tests/samples/anon-statement-revolut-short.csv")

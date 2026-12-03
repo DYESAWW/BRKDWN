@@ -1,5 +1,5 @@
-from BRKDWN.db import init_db
-from BRKDWN.tui.app import BrkdwnApp
+from brkdwn.db import init_db
+from brkdwn.tui.app import BrkdwnApp
 
 
 def main():

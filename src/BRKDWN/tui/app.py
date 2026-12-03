@@ -1,12 +1,11 @@
-from textual.app import App, ComposeResult
-from textual.widgets import Footer, Static
+from textual.app import App
 from textual.binding import Binding
 from textual.theme import Theme
 
-from BRKDWN.db import IsEmptyDB
-from BRKDWN.tui.screens.import_screen import ImportScreen
-from BRKDWN.tui.screens.transactions import Transactions
-from BRKDWN.tui.screens.about_screen import AboutScreen
+from brkdwn.db import IsEmptyDB
+from brkdwn.tui.screens.import_screen import ImportScreen
+from brkdwn.tui.screens.transactions import Transactions
+from brkdwn.tui.screens.about_screen import AboutScreen
 
 BRKDWN_THEME = Theme( # declare theme
 	name="BRKDWN",

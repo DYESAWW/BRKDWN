@@ -1,4 +1,4 @@
-from BRKDWN.parsers.lhv_parser import csv_to_dict_lhv
+from brkdwn.parsers.lhv_parser import csv_to_dict_lhv
 
 def test_csv_to_dict_lhv():
 	result = csv_to_dict_lhv("tests/samples/anon-statement-lhv-short.csv")

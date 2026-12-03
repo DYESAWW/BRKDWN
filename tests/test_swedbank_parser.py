@@ -1,4 +1,4 @@
-from BRKDWN.parsers.swedbank_parser import csv_to_dict_swedbank
+from brkdwn.parsers.swedbank_parser import csv_to_dict_swedbank
 def test_csv_to_dict_swedbank():
 	result = csv_to_dict_swedbank("tests/samples/anon-statement-swedbank-short.csv")
 

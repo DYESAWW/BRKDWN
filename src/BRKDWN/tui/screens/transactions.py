@@ -1,5 +1,5 @@
 from textual.binding import Binding
-from BRKDWN.db import fetch_from_db_to_table
+from brkdwn.db import fetch_from_db_to_table
 from rich.text import Text
 
 from textual.app import ComposeResult
