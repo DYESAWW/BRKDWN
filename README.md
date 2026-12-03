@@ -23,7 +23,7 @@ cd BRKDWN
 python3 -m venv .venv
 source .venv/bin/activate # Winowsil: ./.venv/Scripts/Activate.ps1
 pip install -e ".[dev]"
-./.venv/bin/BRKDWN  
+brkdwn # viitab nüüd __main__.py poole
 ```
 
 ### ARENDUSKESKKOND:
