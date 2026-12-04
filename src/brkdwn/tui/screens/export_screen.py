@@ -5,7 +5,7 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
-from textual.widgets import Button, Footer, Input, Static
+from textual.widgets import Button, Input, Static
 
 from brkdwn.export import export_db_to_csv
 from brkdwn.tui.screens.file_selector import DirectorySelector
@@ -37,7 +37,6 @@ class ExportScreen(ModalScreen[None]):
 			),
 			classes="dialog export-dialog",
 		)
-		yield Footer(classes="prevent_footer_overlap", show_command_palette=False)
 
 	def on_button_pressed(self, event: Button.Pressed) -> None:
 		if event.button.id == "choose-folder":
@@ -72,6 +71,7 @@ class ExportScreen(ModalScreen[None]):
 			self.notify(f"Could not export CSV: {error}", severity="error")
 			return
 		self.notify(f"Exported {output_path.name}")
+		self.dismiss(None)
 
 	def action_dismiss(self) -> None:
 		self.dismiss(None)

@@ -7,6 +7,7 @@ from textual.containers import Vertical
 from textual.message import Message
 from textual.screen import ModalScreen
 from textual.widgets import Button, DirectoryTree
+from textual.widgets._directory_tree import DirEntry
 
 
 class PickerTree(DirectoryTree):
@@ -20,14 +21,40 @@ class PickerTree(DirectoryTree):
 			super().__init__()
 			self.path = path
 
+	def _populate_node(self, node, content) -> None:
+		super()._populate_node(node, content)
+		if node.data is None:
+			return
+		parent = node.data.path.parent
+		if parent == node.data.path:
+			return
+		parent_entry = DirEntry(parent)
+		parent_entry.is_parent = True
+		node.add("..", data=parent_entry, before=0, allow_expand=True)
+
+	def go_to_parent(self, node=None) -> bool:
+		"""Navigate to the parent represented by a highlighted '..' entry."""
+		node = node or self.cursor_node
+		if node is None or node.data is None or not getattr(node.data, "is_parent", False):
+			return False
+		self.path = node.data.path
+		return True
+
 	def action_pick(self) -> None:
 		node = self.cursor_node
 		if node is None or node.data is None:
+			return
+		if self.go_to_parent(node):
 			return
 		if node.data.path.is_dir():
 			node.toggle()
 		else:
 			self.post_message(self.PathPicked(node.data.path))
+
+
+class DirectoryPickerTree(PickerTree):
+	def filter_paths(self, paths):
+		return [path for path in paths if self._safe_is_dir(path)]
 
 
 class FileSelector(ModalScreen[Path | None]):
@@ -77,6 +104,8 @@ class FileSelector(ModalScreen[Path | None]):
 		tree = self.query_one("#tree", PickerTree)
 		if event.widget is None or tree not in event.widget.ancestors_with_self:
 			return
+		if tree.go_to_parent():
+			return
 		if self.get_highlighted_path() is not None:
 			self.confirm_selection()
 
@@ -99,17 +128,17 @@ class DirectorySelector(ModalScreen[Path | None]):
 	def compose(self) -> ComposeResult:
 		yield Vertical(
 			Vertical(
-				DirectoryTree(self.start_path, id="directory-tree"),
+				DirectoryPickerTree(self.start_path, id="directory-tree"),
 				Button("SELECT FOLDER", classes="dialog-button", id="confirm-directory"),
 			),
 			classes="dialog",
 		)
 
 	def on_mount(self) -> None:
-		self.query_one("#directory-tree", DirectoryTree).show_root = False
+		self.query_one("#directory-tree", DirectoryPickerTree).show_root = False
 
 	def selected_directory(self) -> Path | None:
-		node = self.query_one("#directory-tree", DirectoryTree).cursor_node
+		node = self.query_one("#directory-tree", DirectoryPickerTree).cursor_node
 		if node is None or node.data is None:
 			return None
 		path = node.data.path
@@ -123,6 +152,18 @@ class DirectorySelector(ModalScreen[Path | None]):
 			self.notify("Highlight a folder first", severity="warning")
 			return
 		self.dismiss(directory)
+
+	def on_click(self, event: events.Click) -> None:
+		if event.chain != 2 or event.widget is None:
+			return
+		tree = self.query_one("#directory-tree", DirectoryPickerTree)
+		if tree not in event.widget.ancestors_with_self:
+			return
+		if tree.go_to_parent():
+			return
+		directory = self.selected_directory()
+		if directory is not None:
+			self.dismiss(directory)
 
 	def action_cancel(self) -> None:
 		self.dismiss(None)
