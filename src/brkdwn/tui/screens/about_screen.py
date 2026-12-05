@@ -47,8 +47,31 @@ class AboutScreen(ModalScreen[None]):
 				Static("Ain August Talts"),
 				classes="about-box",
 			),
-			classes="dialog about-dialog",
-			id="about-content",
+			
+
+            Vertical(
+                Static("HELP", classes="about-heading"),
+                Static("KEYBOARD SHORTCUTS"),
+                Static("q - Quit the application"),
+                Static("h - Open help"),
+                Static("Shift + H - Open import history"),
+                Static("e - Open export screen"),
+                Static("i - Open import screen"),
+                Static("t - Open transactions screen"),
+                Static("Esc - Go back or cancel"),
+                Static("Ctrl + Enter - Export transactions"),
+                Static("Enter - Select a file for import"),
+                Static("Enter - Copy selected table cell"),
+                Static("Enter - Confirm deletion"),
+                Static("Delete / Backspace - Delete selected import"),
+                Static(""),
+                Static("MOUSE CONTROLS"),
+                Static("Double-click a table cell to copy its text."),
+                Static("Double-click a folder in the file selector to select it."),
+                classes="about-box",
+            ),
+            classes="dialog about-dialog",
+            id="about-content",
 		)
 
 	def action_dismiss(self) -> None:
