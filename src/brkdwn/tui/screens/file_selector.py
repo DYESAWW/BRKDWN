@@ -53,6 +53,41 @@ class PickerTree(DirectoryTree):
 
 
 class DirectoryPickerTree(PickerTree):
+	def __init__(self, path: Path, *, initial_selection: Path | None = None, **kwargs) -> None:
+		self.initial_selection = initial_selection
+		super().__init__(path, **kwargs)
+		self.show_root = False
+
+	async def watch_path(self) -> None:
+		await super().watch_path()
+		if self.initial_selection is None:
+			return
+
+		selected_path = self.initial_selection
+		self.initial_selection = None
+		parent_path = selected_path.parent
+		parent_node = self.root
+		if parent_path != self.path:
+			parent_node = next(
+				(
+					node
+					for node in self.root.children
+					if node.data is not None and node.data.path == parent_path
+				),
+				None,
+			)
+			if parent_node is None:
+				return
+			await self.reload_node(parent_node)
+			parent_node.expand()
+
+		for node in parent_node.children:
+			if node.data is not None and node.data.path == selected_path:
+				_ = self._tree_lines
+				self.move_cursor(node, animate=False)
+				self.focus()
+				return
+
 	def filter_paths(self, paths):
 		return [path for path in paths if self._safe_is_dir(path)]
 
@@ -123,19 +158,21 @@ class DirectorySelector(ModalScreen[Path | None]):
 
 	def __init__(self, start_path: Path) -> None:
 		super().__init__()
-		self.start_path = start_path if start_path.is_dir() else Path.home()
+		self.selected_path = start_path if start_path.is_dir() else Path.home()
+		self.start_path = self.selected_path.parent.parent
 
 	def compose(self) -> ComposeResult:
 		yield Vertical(
 			Vertical(
-				DirectoryPickerTree(self.start_path, id="directory-tree"),
+				DirectoryPickerTree(
+					self.start_path,
+					initial_selection=self.selected_path,
+					id="directory-tree",
+				),
 				Button("SELECT FOLDER", classes="dialog-button", id="confirm-directory"),
 			),
 			classes="dialog",
 		)
-
-	def on_mount(self) -> None:
-		self.query_one("#directory-tree", DirectoryPickerTree).show_root = False
 
 	def selected_directory(self) -> Path | None:
 		node = self.query_one("#directory-tree", DirectoryPickerTree).cursor_node

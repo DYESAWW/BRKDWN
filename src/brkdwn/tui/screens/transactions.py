@@ -22,17 +22,16 @@ class Transactions(Screen):
 	]
 
 	def compose(self) -> ComposeResult:
-		data = fetch_from_db_to_table()[1:]
-		amounts = [row[4] for row in data]
 		yield Vertical(
 			CopyableDataTable(zebra_stripes=True, id="transactions-table"),
-			Sparkline(amounts),
+			Sparkline([]),
 		)
 		yield Footer(classes="prevent_footer_overlap", show_command_palette=False)
 
-	def on_mount(self) -> None:
+	def on_screen_resume(self) -> None:
 		rows = fetch_from_db_to_table()
 		table = self.query_one(DataTable)
+		table.clear(columns=True)
 		table.add_columns(*[Text(str(column), style="#e5c890", justify="left") for column in rows[0]])
 		for row in rows[1:]:
 			styled_row = []
@@ -46,6 +45,8 @@ class Transactions(Screen):
 				else:
 					styled_row.append(Text(str(cell), justify="left"))
 			table.add_row(*styled_row)
+		sparkline = self.query_one(Sparkline)
+		sparkline.data = [row[4] for row in rows[1:]] # no clear needed. this line substitutes old data if presented
 
 	def action_copy_cell(self) -> None:
 		"""Copy the selected cell through both terminal and desktop clipboard paths."""
