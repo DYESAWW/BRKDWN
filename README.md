@@ -13,13 +13,13 @@ Tartu Ülikooli LTAT.03.001 põhine projekt.
 
 ### PAIGALDAMINE JA KÄIVITAMINE:
 
-### binaarfail (x86_64)
+### binaarfail (x86-64 Linux)
 
-
+Lae binaarfail alla GitHubi väljalaskete hulgast ja käivita see oma Linux masinal
 
 #
 
-### Virtuaalkeskkond:
+### Virtuaalkeskkond (cross-platform):
 
 #### kloneerimine:
 ```bash
