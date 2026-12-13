@@ -18,12 +18,12 @@ Tartu Ülikooli LTAT.03.001 põhine projekt.
 git clone https://github.com/DYESAWW/BRKDWN
 cd BRKDWN
 ```
-#### Sõltuvuste paigaldamine venvis ja põhiprogrammi käivitamine
+#### Sõltuvuste paigaldamine virtuaal keskkonnas ja põhiprogrammi käivitamine
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate # Winowsil: ./.venv/Scripts/Activate.ps1
-pip install -e ".[dev]"
-brkdwn # viitab nüüd __main__.py poole
+python -m venv .venv
+source .venv/bin/activate # Winowsil: .venv\Scripts\activate
+pip install .             # paigalda vajalikud sõltuvused
+brkdwn                    # virtuaal keskkonnas viitab __main__.py poole
 ```
 
 ### ARENDUSKESKKOND:
