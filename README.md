@@ -13,6 +13,14 @@ Tartu Ülikooli LTAT.03.001 põhine projekt.
 
 ### PAIGALDAMINE JA KÄIVITAMINE:
 
+### binaarfail (x86_64)
+
+
+
+#
+
+### Virtuaalkeskkond:
+
 #### kloneerimine:
 ```bash
 git clone https://github.com/DYESAWW/BRKDWN
