@@ -15,7 +15,7 @@ Tartu Ülikooli LTAT.03.001 põhine projekt.
 
 ### binaarfail (x86-64 Linux)
 
-Lae binaarfail alla GitHubi väljalaskete hulgast ja käivita see oma Linux masinal
+Lae binaarfail alla [GitHubi väljalaskete](https://github.com/DYESAWW/BRKDWN/releases) hulgast ja käivita see oma Linux masinal.
 
 #
 
