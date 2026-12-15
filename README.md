@@ -1,14 +1,15 @@
 ![](images/header.png)
 
 <div align = center>
-<strong>
-<hr>
-BRKDWN
-<br>
-<hr>
-<br>
-Tartu Ülikooli LTAT.03.001 põhine projekt.
-</strong>
+<h2>
+	BRKDWN
+	<br>
+	+-----------------------------------------------------------------------------------------------+
+	<br>
+	Tartu Ülikooli LTAT.03.001 põhine projekt.
+	<br>
+	<br>
+</h2>
 </div>
 
 ### PAIGALDAMINE JA KÄIVITAMINE:
@@ -21,12 +22,12 @@ Lae binaarfail alla [GitHubi väljalaskete](https://github.com/DYESAWW/BRKDWN/re
 
 ### Virtuaalkeskkond (cross-platform):
 
-#### kloneerimine:
+#### Kloneerimine:
 ```bash
 git clone https://github.com/DYESAWW/BRKDWN
 cd BRKDWN
 ```
-#### Sõltuvuste paigaldamine virtuaal keskkonnas ja põhiprogrammi käivitamine
+#### Sõltuvuste paigaldamine virtuaal keskkonnas ja põhiprogrammi käivitamine:
 ```bash
 python -m venv .venv
 source .venv/bin/activate # Winowsil: .venv\Scripts\activate
@@ -48,6 +49,9 @@ Projekt on peaaegu 100% kirjutatud Python programmerimiskeeles. Kasutajaliidesek
 - LHV
 - Revolut
 
-#### ARENDAJAD:
+### ARENDAJAD:
 - Konstantin Razdolski 🪤🍻
 - Ain August Talts 😔
+
+### DEMO:
+![](images/demo.png)
